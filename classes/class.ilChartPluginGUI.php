@@ -928,6 +928,7 @@ class ilChartPluginGUI extends ilPageComponentPluginGUI
             "CHART_TYPE_LABEL",
             htmlspecialchars($this->getChartTypeLabel($properties[self::CHART_TYPE]), ENT_QUOTES)
         );
+        $tpl->setVariable("ARIA_UNIT_PREFIX", htmlspecialchars($this->getPlugin()->txt("aria_unit_prefix"), ENT_QUOTES));
         $tpl->setVariable("CHART_MAX_VALUE", $properties[self::CHART_MAX_VALUE]);
         $tpl->setVariable("CHART_DATA_FORMAT", $properties[self::DATA_FORMAT]);
         $tpl->setVariable("CHART_CURR_SYMBOL", $properties[self::CURRENCY_SYMBOL]);
