@@ -182,36 +182,35 @@
 
     /**
      * Build the aria-label text of a chart:
-     * "Title. Chart type. Dataset A: Category 1 10 €, Category 2 20 €; Dataset B: ..."
+     * grouped by category (x-axis field / pie slice), then the value of each dataset:
+     * "Title, Chart type. Category 1: Dataset A: 10 €, Dataset B: 20 €; Category 2: ..."
      */
     function buildAriaLabel(title, typeLabel, labels, datasets, formatter) {
         const parts = [];
-        if (title) {
-            parts.push(title);
-        }
-        if (typeLabel) {
-            parts.push(typeLabel);
+        const heading = [title, typeLabel].filter(Boolean).join(', ');
+        if (heading) {
+            parts.push(heading);
         }
 
-        const datasetTexts = [];
-        datasets.forEach(dataset => { // forEach skips holes of deleted datasets
-            if (!dataset || !Array.isArray(dataset.data)) {
-                return;
-            }
+        const categoryTexts = [];
+        labels.forEach((label, k) => {
             const values = [];
-            labels.forEach((label, k) => {
+            datasets.forEach(dataset => { // forEach skips holes of deleted datasets
+                if (!dataset || !Array.isArray(dataset.data)) {
+                    return;
+                }
                 const value = dataset.data[k];
                 if (value === undefined || value === null || isNaN(value)) {
                     return;
                 }
-                values.push((label ? label + ' ' : '') + formatter(value));
+                values.push((dataset.label ? dataset.label + ': ' : '') + formatter(value));
             });
             if (values.length > 0) {
-                datasetTexts.push((dataset.label ? dataset.label + ': ' : '') + values.join(', '));
+                categoryTexts.push((label ? label + ': ' : '') + values.join(', '));
             }
         });
-        if (datasetTexts.length > 0) {
-            parts.push(datasetTexts.join('; '));
+        if (categoryTexts.length > 0) {
+            parts.push(categoryTexts.join('; '));
         }
 
         return parts.join('. ') + '.';
