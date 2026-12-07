@@ -12,3 +12,4 @@
 -Refactor Code ILIAS8 ready
 5.0
 -Refactor Code ILIAS9 ready
+- Accessibility: chart canvas gets role="img" and an aria-label describing title, chart type and all values for screen readers

@@ -761,7 +761,27 @@ class ilChartPluginGUI extends ilPageComponentPluginGUI
         }
     }
 
+    /**
+     * Localized chart type name, used in the canvas aria-label
+     */
+    private function getChartTypeLabel(string $chart_type): string
+    {
+        if ($chart_type == "1") {
+            $langKey = self::LANG_CHART_HORIZONTAL_BAR;
+        } elseif ($chart_type == "2") {
+            $langKey = self::LANG_CHART_VERTICAL_BAR;
+        } elseif ($chart_type == "3") {
+            $langKey = self::LANG_CHART_PIE_CHART;
+        } else {
+            $langKey = self::LANG_CHART_LINE_CHART;
+        }
+        return $this->getPlugin()->txt($langKey);
+    }
 
+    /**
+     * @param array $a_properties
+     * @return string
+     */
     private function percentDataFormat(array $a_properties): string
     {
         $percent = "";
@@ -904,6 +924,10 @@ class ilChartPluginGUI extends ilPageComponentPluginGUI
         $tpl->setVariable("CHART_ID", $id);
         $tpl->setVariable("CHART_TITLE", $properties[self::CHART_TITLE]);
         $tpl->setVariable("CHART_TYPE", $this->getChartType($properties[self::CHART_TYPE]));
+        $tpl->setVariable(
+            "CHART_TYPE_LABEL",
+            htmlspecialchars($this->getChartTypeLabel($properties[self::CHART_TYPE]), ENT_QUOTES)
+        );
         $tpl->setVariable("CHART_MAX_VALUE", $properties[self::CHART_MAX_VALUE]);
         $tpl->setVariable("CHART_DATA_FORMAT", $properties[self::DATA_FORMAT]);
         $tpl->setVariable("CHART_CURR_SYMBOL", $properties[self::CURRENCY_SYMBOL]);
