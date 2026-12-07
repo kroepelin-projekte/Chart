@@ -147,7 +147,13 @@
             }
         }
 
-        canVas = document.getElementById(chartId).getContext('2d');
+        // Accessibility: text alternative for screen readers
+        const canvasEl = document.getElementById(chartId);
+        canvasEl.setAttribute('aria-label', buildAriaLabel(
+            title, canvasEl.dataset.chartTypeLabel || '', chartLabels.labels, datasetForChart, symbol
+        ));
+
+        canVas = canvasEl.getContext('2d');
 
         if (type === 'pie') {
             optionsPie = getOptionsPie(symbol, title);
@@ -172,6 +178,43 @@
             document.getElementById('chart_div_' + j).querySelector('.chart-container').style.height = heightChart + 'px';
         }
         j++;
+    }
+
+    /**
+     * Build the aria-label text of a chart:
+     * "Title. Chart type. Dataset A: Category 1 10 €, Category 2 20 €; Dataset B: ..."
+     */
+    function buildAriaLabel(title, typeLabel, labels, datasets, formatter) {
+        const parts = [];
+        if (title) {
+            parts.push(title);
+        }
+        if (typeLabel) {
+            parts.push(typeLabel);
+        }
+
+        const datasetTexts = [];
+        datasets.forEach(dataset => { // forEach skips holes of deleted datasets
+            if (!dataset || !Array.isArray(dataset.data)) {
+                return;
+            }
+            const values = [];
+            labels.forEach((label, k) => {
+                const value = dataset.data[k];
+                if (value === undefined || value === null || isNaN(value)) {
+                    return;
+                }
+                values.push((label ? label + ' ' : '') + formatter(value));
+            });
+            if (values.length > 0) {
+                datasetTexts.push((dataset.label ? dataset.label + ': ' : '') + values.join(', '));
+            }
+        });
+        if (datasetTexts.length > 0) {
+            parts.push(datasetTexts.join('; '));
+        }
+
+        return parts.join('. ') + '.';
     }
 
     /**
