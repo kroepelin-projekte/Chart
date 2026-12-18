@@ -3,6 +3,11 @@
     let div = [];
     let min = "";
 
+    // Format numbers in the page language (ILIAS sets <html lang> to the user language),
+    // so screen readers read "5.000" / "60,24" correctly in German
+    const locale = document.documentElement.lang || undefined;
+    const formatNumber = value => parseFloat(value).toLocaleString(locale);
+
     const chart_divs = Array(document.querySelectorAll('[id^="chart_div_"]'))[0];
 
     if (chart_divs.length > 0) {
@@ -73,14 +78,13 @@
             }
 
             symbol = function (value) {
-                return value + ' %';
+                return formatNumber(value) + ' %';
             };
 
         } else {
 
             symbol = function (value) {
-                let parseVal = parseFloat(value);
-                return parseVal.toLocaleString() + ' ' + chartCurrencySymbol;
+                return formatNumber(value) + ' ' + chartCurrencySymbol;
             };
         }
 
@@ -147,7 +151,17 @@
             }
         }
 
-        canVas = document.getElementById(chartId).getContext('2d');
+        // Accessibility: text alternative for screen readers
+        const canvasEl = document.getElementById(chartId);
+        // "in <currency symbol>" after the title, only for currency charts
+        const unitText = (chartDataFormat !== "2" && chartCurrencySymbol)
+            ? [canvasEl.dataset.unitPrefix, chartCurrencySymbol].filter(Boolean).join(' ')
+            : '';
+        canvasEl.setAttribute('aria-label', buildAriaLabel(
+            title, canvasEl.dataset.chartTypeLabel || '', unitText, chartLabels.labels, datasetForChart, symbol
+        ));
+
+        canVas = canvasEl.getContext('2d');
 
         if (type === 'pie') {
             optionsPie = getOptionsPie(symbol, title);
@@ -172,6 +186,42 @@
             document.getElementById('chart_div_' + j).querySelector('.chart-container').style.height = heightChart + 'px';
         }
         j++;
+    }
+
+    /**
+     * Build the aria-label text of a chart:
+     * grouped by category (x-axis field / pie slice), then the value of each dataset:
+     * "Chart type Title in €. Category 1: Dataset A 10 €, Dataset B 20 €. Category 2: ..."
+     */
+    function buildAriaLabel(title, typeLabel, unitText, labels, datasets, formatter) {
+        const parts = [];
+        const heading = [typeLabel, title, unitText].filter(Boolean).join(' ');
+        if (heading) {
+            parts.push(heading);
+        }
+
+        const categoryTexts = [];
+        labels.forEach((label, k) => {
+            const values = [];
+            datasets.forEach(dataset => { // forEach skips holes of deleted datasets
+                if (!dataset || !Array.isArray(dataset.data)) {
+                    return;
+                }
+                const value = dataset.data[k];
+                if (value === undefined || value === null || isNaN(value)) {
+                    return;
+                }
+                values.push((dataset.label ? dataset.label + ' ' : '') + formatter(value));
+            });
+            if (values.length > 0) {
+                categoryTexts.push((label ? label + ': ' : '') + values.join(', '));
+            }
+        });
+        if (categoryTexts.length > 0) {
+            parts.push(...categoryTexts);
+        }
+
+        return parts.join('. ') + '.';
     }
 
     /**
@@ -279,7 +329,7 @@
                         beginAtZero: true,
                         suggestedMax: parseInt(maxValue) ? maxValue : 0,
                         callback: function (value, index, values) {
-                            return value.toLocaleString();
+                            return formatNumber(value);
                         }
                     },
                 }],
@@ -311,7 +361,7 @@
                         return tooltipItem[0]['label'];
                     },
                     label: function(tooltipItem, data) {
-                        return data['datasets'][tooltipItem['datasetIndex']]['label'] + ' ' + parseFloat(data['datasets'][tooltipItem['datasetIndex']]['data'][tooltipItem['index']]).toLocaleString();
+                        return data['datasets'][tooltipItem['datasetIndex']]['label'] + ' ' + parseFloat(data['datasets'][tooltipItem['datasetIndex']]['data'][tooltipItem['index']]).toLocaleString(locale);
                     }
                 },
             }
@@ -348,7 +398,7 @@
                         beginAtZero: true,
                         suggestedMax: parseInt(maxValue) ? maxValue : 0,
                         callback: function (value) {
-                            return value.toLocaleString();
+                            return formatNumber(value);
                         }
                     }
                 }]
@@ -375,7 +425,7 @@
                         return tooltipItem[0]['label'];
                     },
                     label: function(tooltipItem, data) {
-                        return data['datasets'][tooltipItem['datasetIndex']]['label'] + ' ' + parseFloat(data['datasets'][tooltipItem['datasetIndex']]['data'][tooltipItem['index']]).toLocaleString();
+                        return data['datasets'][tooltipItem['datasetIndex']]['label'] + ' ' + parseFloat(data['datasets'][tooltipItem['datasetIndex']]['data'][tooltipItem['index']]).toLocaleString(locale);
                     }
                 },
             },
@@ -423,7 +473,7 @@
                         return data['datasets'][tooltipItem[0]['datasetIndex']]['label'];
                     },
                     label: function(tooltipItem, data) {
-                        return data['labels'][tooltipItem['index']] + ' ' + parseFloat(data['datasets'][tooltipItem['datasetIndex']]['data'][tooltipItem['index']]).toLocaleString();
+                        return data['labels'][tooltipItem['index']] + ' ' + parseFloat(data['datasets'][tooltipItem['datasetIndex']]['data'][tooltipItem['index']]).toLocaleString(locale);
                     }
                 }
             },
@@ -460,7 +510,7 @@
                         beginAtZero: true,
                         suggestedMax: parseInt(maxValue) ? maxValue : 0,
                         callback: function (value) {
-                            return value.toLocaleString();
+                            return formatNumber(value);
                         }
                     }
                 }]
@@ -486,7 +536,7 @@
                         return tooltipItem[0]['label'];
                     },
                     label: function(tooltipItem, data) {
-                        return data['datasets'][tooltipItem['datasetIndex']]['label'] + ' ' + parseFloat(data['datasets'][tooltipItem['datasetIndex']]['data'][tooltipItem['index']]).toLocaleString();
+                        return data['datasets'][tooltipItem['datasetIndex']]['label'] + ' ' + parseFloat(data['datasets'][tooltipItem['datasetIndex']]['data'][tooltipItem['index']]).toLocaleString(locale);
                     }
                 },
             },

@@ -25,3 +25,4 @@
 - Fix bug: Handle Numbers between 0 and 1 
 - Fix bug: Transform comma decimals correctly to dot decimals
 - Fix bug: Data of deleted categories were not removed with the category
+- Accessibility: chart canvas gets role="img" and an aria-label describing title, chart type and all values for screen readers
